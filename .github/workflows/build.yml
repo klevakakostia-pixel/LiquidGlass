@@ -4,29 +4,49 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26'
+          xcode-version: latest-stable
+      - name: Show repo files
+        run: ls -R . | grep -v ‚^./.git‘ | head -60
       - run: brew install xcodegen
-      - name: Find project
+      - name: Create project.yml
         run: |
-          SPEC=$(find . -name project.yml | head -n 1)
-          echo «Found: $SPEC»
-          echo «APP_DIR=$(dirname «$SPEC»)» >> $GITHUB_ENV
+          cat > project.yml <<‚EOF‘
+          name: LiquidGlass
+          options:
+            bundleIdPrefix: com.example
+            deploymentTarget:
+              iOS: «26.0»
+          targets:
+            LiquidGlass:
+              type: application
+              platform: iOS
+              sources: [Sources]
+              info:
+                path: Sources/Info.plist
+                properties:
+                  CFBundleDisplayName: Liquid Glass
+                  UILaunchScreen: {}
+                  UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.example.liquidglass
+                  SWIFT_VERSION: «5.0»
+                  TARGETED_DEVICE_FAMILY: «1»
+                  CODE_SIGNING_ALLOWED: NO
+          EOF
       - name: Generate project
-        working-directory: ${{ env.APP_DIR }}
         run: xcodegen generate
       - name: Build (unsigned)
-        working-directory: ${{ env.APP_DIR }}
         run: |
           xcodebuild -project LiquidGlass.xcodeproj -scheme LiquidGlass \
             -sdk iphoneos -configuration Release -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=«» build
       - name: Package IPA
-        working-directory: ${{ env.APP_DIR }}
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/LiquidGlass.app Payload/
@@ -34,4 +54,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: LiquidGlass-ipa
-          path: ${{ env.APP_DIR }}/LiquidGlass.ipa
+          path: LiquidGlass.ipa
