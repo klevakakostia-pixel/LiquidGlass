@@ -11,13 +11,22 @@ jobs:
         with:
           xcode-version: latest-stable
       - run: brew install xcodegen
-      - run: xcodegen generate
+      - name: Find project
+        run: |
+          SPEC=$(find . -name project.yml | head -n 1)
+          echo «Found: $SPEC»
+          echo «APP_DIR=$(dirname «$SPEC»)» >> $GITHUB_ENV
+      - name: Generate project
+        working-directory: ${{ env.APP_DIR }}
+        run: xcodegen generate
       - name: Build (unsigned)
+        working-directory: ${{ env.APP_DIR }}
         run: |
           xcodebuild -project LiquidGlass.xcodeproj -scheme LiquidGlass \
             -sdk iphoneos -configuration Release -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=«» build
       - name: Package IPA
+        working-directory: ${{ env.APP_DIR }}
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/LiquidGlass.app Payload/
@@ -25,4 +34,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: LiquidGlass-ipa
-          path: LiquidGlass.ipa
+          path: ${{ env.APP_DIR }}/LiquidGlass.ipa
