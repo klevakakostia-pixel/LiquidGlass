@@ -2,7 +2,7 @@ name: LiquidGlass
 options:
   bundleIdPrefix: com.example
   deploymentTarget:
-    iOS: "26.0"
+    iOS: «26.0»
 targets:
   LiquidGlass:
     type: application
@@ -17,6 +17,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.liquidglass
-        SWIFT_VERSION: "5.0"
-        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: «5.0»
+        TARGETED_DEVICE_FAMILY: «1»
         CODE_SIGNING_ALLOWED: NO
