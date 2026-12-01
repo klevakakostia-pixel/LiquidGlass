@@ -11,34 +11,35 @@ jobs:
         with:
           xcode-version: latest-stable
       - name: Show repo files
-        run: ls -R . | grep -v ‚^./.git‘ | head -60
+        run: ls -R . | grep -v ‘^./.git’ | head -60
       - run: brew install xcodegen
       - name: Create project.yml
         run: |
-          cat > project.yml <<‚EOF‘
-          name: LiquidGlass
-          options:
-            bundleIdPrefix: com.example
-            deploymentTarget:
-              iOS: «26.0»
-          targets:
-            LiquidGlass:
-              type: application
-              platform: iOS
-              sources: [Sources]
-              info:
-                path: Sources/Info.plist
-                properties:
-                  CFBundleDisplayName: Liquid Glass
-                  UILaunchScreen: {}
-                  UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-              settings:
-                base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.example.liquidglass
-                  SWIFT_VERSION: «5.0»
-                  TARGETED_DEVICE_FAMILY: «1»
-                  CODE_SIGNING_ALLOWED: NO
-          EOF
+          {
+            echo ‘name: LiquidGlass’
+            echo ‘options:’
+            echo ‘  bundleIdPrefix: com.example’
+            echo ‘  deploymentTarget:’
+            echo ‘    iOS: «26.0»’
+            echo ‘targets:’
+            echo ‘  LiquidGlass:’
+            echo ‘    type: application’
+            echo ‘    platform: iOS’
+            echo ‘    sources: [Sources]’
+            echo ‘    info:’
+            echo ‘      path: Sources/Info.plist’
+            echo ‘      properties:’
+            echo ‘        CFBundleDisplayName: Liquid Glass’
+            echo ‘        UILaunchScreen: {}’
+            echo ‘        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]’
+            echo ‘    settings:’
+            echo ‘      base:’
+            echo ‘        PRODUCT_BUNDLE_IDENTIFIER: com.example.liquidglass’
+            echo ‘        SWIFT_VERSION: «5.0»’
+            echo ‘        TARGETED_DEVICE_FAMILY: «1»’
+            echo ‘        CODE_SIGNING_ALLOWED: NO’
+          } > project.yml
+          cat project.yml
       - name: Generate project
         run: xcodegen generate
       - name: Build (unsigned)
